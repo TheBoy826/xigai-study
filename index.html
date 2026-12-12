@@ -2667,25 +2667,119 @@ const SETS=[[["cc75f4fd0ba7",["发展效率","发展质量","发展水平","发�
 ["5843736a5e24",["统领政治体系","领导社会治理","引领政治方向","决断重大事项"],"ABCD"],
 ["7aee4ca3fbf9",["依法治国","人民当家作主","党的领导","依宪执政"],"ABC"],
 ["8d4470f34ef5",["人民是我们党的生命之根、执政之基、力量之源","这是由我们党的性质、宗旨决定的","充分说明我国国体政体的人民性","闪耀着历史唯物主义的真理光芒"],"ABCD"]]];
+// Original IDs mapped to the retained practice version.
+const MERGED={
+  "20238f15da8a": "6915e32970d3",
+  "f23768aedd44": "7d84d21bf0f9",
+  "08a8be648375": "e1a3c412f8a7",
+  "80b921d4fc36": "688507e3ad5a",
+  "680b52d55169": "36343c63f801",
+  "74a0bf099eb3": "f11a7dc60367",
+  "8ca7c3e24901": "cdba989e738a",
+  "603562e1e44e": "59da532c4131",
+  "55a454245f1b": "58b7c4fe5c81",
+  "9fe11b208a71": "25bce821ddda",
+  "2390e81c0802": "70874e2d6c49",
+  "491884d4767b": "033d9eaef63e",
+  "b787a09e6c5a": "73ed416b2752",
+  "a6873d701b61": "9089ad1d91eb",
+  "bd59f8865989": "9f2f1d7bda85",
+  "8c30449ab0b2": "2666f65da968",
+  "9e8759391851": "c07aec394c7f",
+  "f1d8e4c360df": "479c6c768bec",
+  "1d616bf337e4": "c81e5ea317e5",
+  "a45c09475ded": "50223725cb3b",
+  "0a884a5c9ea4": "f2f907344533",
+  "2e99343981fb": "489bcf1ffab9",
+  "aa57e1e46ff0": "7a420602086b",
+  "3fef88cd7ebd": "82b9c75653a7",
+  "11d5ba11a566": "e78496571ea1",
+  "cf2e32922f77": "0bf11cd2e830",
+  "1c81bed85cff": "7f3c75ae63cf",
+  "01612a7aab00": "95f0f242e289",
+  "62f740903d19": "01aef3846365",
+  "4b671ec524f5": "91bacde144c1",
+  "8575861c481f": "849ead9bd5fd",
+  "3b2c0b8f206d": "c13dfb39c0c2",
+  "ba6a4f76e3d3": "f578ddb55c77",
+  "8eb8aa4fdb9f": "79b3b47fc743",
+  "139af5a6d6bd": "5b35a2bee81c",
+  "0a4fd6512c63": "cfe3edec9d38",
+  "e40986214bcd": "32fb7a2dee6d",
+  "43c5939efd74": "a5cc0d45661e",
+  "c52cf98df807": "7eb6aa292845",
+  "3e6f6bdadeb1": "f0b0f4e68763",
+  "b5801c18c9a4": "6e85cbc01007",
+  "074861f392c8": "7d8c1e51e24b",
+  "2ff77156ba3e": "e86f627ce2e5",
+  "474c2140cfc9": "59b4333e70e2",
+  "9c617e88412b": "6c1f2d1801f8",
+  "739e4cf4d2d6": "9e665ad7ca9b",
+  "be5dea725337": "bc43a173d4a8",
+  "113bd2721733": "5843736a5e24",
+  "5c091abdaec9": "9ac1e226f1fd"
+};
+
 /* Lucide icons, ISC and MIT licenses, see licenses.txt */
 const icons={"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","BookOpen":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","NotebookPen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","Star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","Sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","ArrowRight":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","ChevronLeft":"<path d=\"m15 18-6-6 6-6\"/>","CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","ListChecks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","BookMarked":"<path d=\"M10 2v8l3-3 3 3V2\"/><path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/>","Timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","CircleCheckBig":"<path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/>","CircleX":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","LibraryBig":"<rect width=\"8\" height=\"18\" x=\"3\" y=\"3\" rx=\"1\"/><path d=\"M7 3v18\"/><path d=\"M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z\"/>","History":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","RotateCcw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","Bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","Clock3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","Layers3":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","Target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","Flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","Files":"<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\"/><path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\"/>","ChartNoAxesCombined":"<path d=\"M12 16v5\"/><path d=\"M16 14v7\"/><path d=\"M20 10v11\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18v3\"/><path d=\"M8 14v7\"/>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","ListFilter":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","Grid2X2":"<path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","Shuffle":"<path d=\"m18 14 4 4-4 4\"/><path d=\"m18 2 4 4-4 4\"/><path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\"/><path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\"/><path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\"/>","NotebookTabs":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M15 2v20\"/><path d=\"M15 7h5\"/><path d=\"M15 12h5\"/><path d=\"M15 17h5\"/>","Lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","GraduationCap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","ArrowLeft":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","CheckCheck":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","CircleHelp":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>"}
 'use strict';
-const $=s=>document.querySelector(s), main=$('#main'),modal=$('#modal'), ids=Object.keys(DB), letters='ABCDEF';
+// The six papers and historical attempts always use DB and SETS directly.
+const canonical=id=>MERGED[id]||id;
+const versions=Object.create(null);
+for(const id of Object.keys(DB))(versions[canonical(id)]??=[]).push(id);
+const sourcesFor=id=>versions[canonical(id)].flatMap(k=>DB[k].s);
+const practice=Object.create(null);
+for(const [id,keys] of Object.entries(versions)){
+ const refs=[...new Set(keys.map(k=>DB[k].ref).filter(Boolean))];
+ practice[id]={...DB[id],s:sourcesFor(id),ref:refs.join('、')};
+}
+const $=s=>document.querySelector(s), main=$('#main'),modal=$('#modal'), ids=Object.keys(practice), letters='ABCDEF';
 const icon=(n,s=19)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[n]}</svg>`;
 const btn=(action,label,cls='',val='',extra='')=>`<button class="${cls}" data-act="${action}" data-v="${val}" ${extra}>${label}</button>`;
 const timeKey=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
 const pct=(x,y)=>y?(x>0&&x/y<.01?'<1%':Math.round(x/y*100)+'%'):'—';
 const type=id=>DB[id].a.length>1?'多选':'单选';
-const src=(id,s)=>DB[id].s.some(([a])=>a===s);
+const src=(id,s)=>practice[id].s.some(([a])=>a===s);
 const single=ids.filter(id=>type(id)==='单选'),multi=ids.filter(id=>type(id)==='多选');
-const sources=['全部题库','2026 春','学习通套卷','章节题库',...new Set(ids.flatMap(id=>DB[id].s.map(a=>a[0])).filter(s=>!s.startsWith('学习通')&&s!=='2026 春'))];
-const matches=(id,s)=>s==='全部题库'||src(id,s)||DB[id].s.some(([v])=>s==='学习通套卷'?v.startsWith('学习通'):s==='章节题库'&&/章|导论/.test(v));
+const sources=['全部题库','2026 春','学习通套卷','章节题库',...new Set(ids.flatMap(id=>practice[id].s.map(a=>a[0])).filter(s=>!s.startsWith('学习通')&&s!=='2026 春'))];
+const matches=(id,s)=>s==='全部题库'||src(id,s)||practice[id].s.some(([v])=>s==='学习通套卷'?v.startsWith('学习通'):s==='章节题库'&&/章|导论/.test(v));
 const pages={home:['House','首页'],papers:['Files','套卷练习'],wrong:['NotebookPen','错题本'],stars:['Star','我的收藏']};
 const storage='xigai.study.v1';
 let state={runs:{},seen:{},stars:[],days:{},records:[],dark:false},route='home',run=null,config=null,toastTimer;
 try{Object.assign(state,JSON.parse(localStorage.getItem(storage)||'{}'))}catch{}
 function notify(s){$('#notice').textContent=s;$('#notice').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#notice').classList.remove('show'),2400)}
 function save(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{notify('浏览器存储不可用，进度只保留到关闭页面。')}}
+// Merge attempts once without changing any saved option letters.
+function reconcileProgress(){
+ let changed=false;
+ for(const [old,id] of Object.entries(MERGED)){
+  const prev=state.seen[old];if(!prev)continue;
+  const saved=state.seen[id]||{n:0,hits:0,wrong:false};
+  state.seen[id]={n:saved.n+prev.n,hits:saved.hits+prev.hits,wrong:saved.wrong||prev.wrong};
+  delete state.seen[old];changed=true;
+ }
+ const stars=[...new Set(state.stars.map(canonical))];
+ if(stars.join()!==state.stars.join()){state.stars=stars;changed=true}
+ // In unfinished drills drop only redundant, untouched slots. Keep selected or graded versions.
+ for(const r of Object.values(state.runs)){
+  if(r.done||r.paper>=0)continue;
+  const touched=j=>!!(r.mark[j]||r.picks[j]);
+  const used=new Set(r.list.filter((id,j)=>touched(j)).map(canonical));
+  const keep=[];
+  r.list.forEach((id,j)=>{
+   const key=canonical(id);
+   if(touched(j)||!used.has(key)){keep.push(j);used.add(key)}
+  });
+  if(keep.length===r.list.length)continue;
+  const here=canonical(r.list[r.at]);
+  const next=keep.includes(r.at)?r.at:keep.find(j=>canonical(r.list[j])===here);
+  const remap=obj=>Object.fromEntries(keep.flatMap((j,n)=>Object.hasOwn(obj,j)?[[n,obj[j]]]:[]));
+  r.at=Math.max(0,keep.indexOf(next));r.picks=remap(r.picks);r.mark=remap(r.mark);
+  r.list=keep.map(j=>r.list[j]);changed=true;
+ }
+ if(changed)save();
+}
+reconcileProgress();
 function theme(){
  document.documentElement.classList.toggle('dark',state.dark);
  $('[data-act="theme"]').innerHTML=icon(state.dark?'Sun':'Moon',21);
@@ -2756,7 +2850,7 @@ function setup(mode){
  function refresh(){
   const s=$('#source').value,k=$('#scope').selectedIndex;
   const f=id=>matches(id,s)&&[true,!state.seen[id],state.seen[id]?.wrong,state.stars.includes(id)][k];
-  const order=a=>a.filter(f).sort((x,y)=>{let n=id=>DB[id].s.find(([v])=>v===s)?.[1]||0;return n(x)-n(y)});
+  const order=a=>a.filter(f).sort((x,y)=>{let n=id=>practice[id].s.find(([v])=>v===s)?.[1]||0;return n(x)-n(y)});
   config.s=order(single);config.m=order(multi);config.pool=mode==='single'?config.s:config.m;
   $('#avail').textContent=custom?`可用单选 ${config.s.length} 题，多选 ${config.m.length} 题。每题等分，满分 100。`:`可练 ${config.pool.length} 题，实际抽取 ${Math.min(parseInt($('#qty').value)||Infinity,config.pool.length)} 题。`;
   $('[data-act="start"]').disabled=custom?!(config.s.length+config.m.length):!config.pool.length;
@@ -2774,6 +2868,7 @@ function start(){
  if(a.length)begin(mode,title+' · '+$('#source').value,a,custom);
 }
 function begin(key,title,list,exam=false,paper=-1){
+ if(paper<0)list=[...new Set(list.map(canonical))];
  modal.close();run={key,title,list,exam,paper,picks:{},mark:{},at:0,elapsed:0,updated:Date.now()};
  state.runs[key]=run;save();go('quiz');
 }
@@ -2788,15 +2883,16 @@ function daily(){
 function resume(k){modal.close();run=state.runs[k];run.updated=Date.now();save();go('quiz')}
 function question(r,j){
  const id=r.list[j],q=DB[id];
- if(r.paper<0)return q;
+ if(r.paper<0)return practice[id]||q;
  const [,o,a]=SETS[r.paper][j];return {...q,o,a,note:o.join()===q.o.join()?q.note:''};
 }
 function log(id,ok){
+ id=canonical(id);
  const a=state.seen[id]||{n:0,hits:0};a.n++;a.hits+=Number(ok);a.wrong=!ok;state.seen[id]=a;
  state.days[timeKey()]=(state.days[timeKey()]||0)+1;
 }
 const duration=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':');
-function starBtn(id){return btn('star',icon('Star',21),'round '+(state.stars.includes(id)?'starred':''),id,'aria-label="收藏题目" aria-pressed="'+state.stars.includes(id)+'"')}
+function starBtn(id){id=canonical(id);return btn('star',icon('Star',21),'round '+(state.stars.includes(id)?'starred':''),id,'aria-label="收藏题目" aria-pressed="'+state.stars.includes(id)+'"')}
 function solution(q,pick){
  return `<div class="feedback ${pick===q.a?'good':'bad'}"><b>${pick===q.a?icon('CircleCheckBig')+'回答正确':icon('CircleX')+(pick?'回答错误':'未作答')}</b>正确答案　${q.a}　　你的答案　${pick||'—'}</div>`+origin(q);
 }
@@ -2808,7 +2904,7 @@ function options(q,pick,locked){
  }).join('')}</div>`
 }
 function look(id){
- const q=DB[id];
+ const q=practice[id]||DB[id];
  popup('题目详情',`<div class="row"><span class="tag">${type(id)}题</span>${starBtn(id)}</div><h3>${q.q}</h3>${options(q,'',true)}<b>正确答案　${q.a}</b>${origin(q)}`)
 }
 
@@ -2867,7 +2963,7 @@ function grade(){
  if(total){state.records.unshift(r);state.records=state.records.slice(0,100)}
  save();go('result');
 }
-function mistakes(r){return r.list.filter((id,j)=>r.picks[j]!==question(r,j).a)}
+function mistakes(r){return [...new Set(r.list.filter((id,j)=>r.picks[j]!==question(r,j).a).map(canonical))]}
 function result(){
  const r=run,errors=mistakes(r);
  main.innerHTML=`<section class="panel result"><span class="tag">${r.title}</span><h1>${r.exam?r.score+' 分':pct(r.right,r.total)}</h1><p>${r.exam?'套卷得分':'本次正确率'}　·　答对 ${r.right} / ${r.total} 题　·　用时 ${duration(r.elapsed)}</p>
@@ -2891,7 +2987,7 @@ function dispatch(action,v){
  theme(){state.dark=!state.dark;theme();save()},search,close(){modal.close()},daily,records,
  single:()=>setup('single'),multi:()=>setup('multi'),custom:()=>setup('custom'),paper:()=>go('papers'),start,
  paperGo(){if(state.runs['p'+v])resume('p'+v);else begin('p'+v,'学习通 · 模拟套卷 0'+(+v+1),SETS[v].map(a=>a[0]),true,+v)},
- info(){popup('题库说明',`<div class="detail"><p>共 ${ids.length} 道去重选择题，含 ${single.length} 道单选、${multi.length} 道多选。每日一练优先抽取 2026 春季题库中的未做题。</p><h3>题目来源</h3><p>2026 春季题库 540 题、2025 学习通 6 份套卷，以及章节练习、习概论习题集和两份综合题库。相同题干及选项合并统计，套卷保留原选项顺序。</p><p>原资料中第四章与第六章重复，按第六章收录。未核实答案和纯截图题未纳入，答案冲突优先采用 2026 春季版。</p><h3>练习规则</h3><p>多选需全部选对。套卷统一交卷，每题等分。答错会进入错题本，再次答对自动移出。记录保存在当前浏览器，最多保留最近 100 次完整答卷。</p></div>`)},
+ info(){popup('题库说明',`<div class="detail"><p>共 ${ids.length} 道去重选择题，含 ${single.length} 道单选、${multi.length} 道多选。每日一练优先抽取 2026 春季题库中的未做题。</p><h3>题目来源</h3><p>2026 春原有 540 题，单选第 10、61 题合并后可练 539 题。其他来源包括学习通、章节练习、习概论习题集和两份综合题库。</p><p>专项练习、每日一练和随机组卷合并了 33 对同题干同答案题和 16 对近似题。不同来源共用进度，题目下方列出相关来源。6 套学习通原卷保留原题序和选项，跨卷可能遇到相同题目。</p><p>原资料中第四章与第六章重复，按第六章收录。未核实答案和纯截图题未纳入，答案冲突优先采用 2026 春季版。</p><h3>练习规则</h3><p>多选需全部选对。套卷统一交卷，每题等分。答错会进入错题本，再次答对自动移出。记录保存在当前浏览器，最多保留最近 100 次完整答卷。</p></div>`)},
  resume:()=>resume(v),look:()=>look(v),filter(){subset=v;library()},
  star(){
  const on=state.stars.includes(v);state.stars=on?state.stars.filter(id=>id!==v):[v,...state.stars];save();
