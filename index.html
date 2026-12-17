@@ -30,6 +30,21 @@ dialog{color:var(--ink);width:min(520px,94%);max-height:85dvh;padding:25px 28px 
 
 @media(max-width:780px){.answering nav{display:none}.answering footer.wrap{padding-bottom:28px}.answering .controls{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}}
 
+/* Question notes */
+.memo,.examMemo{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.memo strong,.examMemo summary{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600}
+.memo strong svg,.examMemo summary{color:var(--red)}
+.memo small{font-size:12px;text-align:right}
+.memo small.warn{color:var(--bad);font-weight:650}
+.memo textarea{display:block;width:100%;margin-top:11px;min-height:90px;resize:vertical;border-radius:12px;padding:12px 15px;background:var(--bg);border:1px solid var(--line);font:inherit;font-size:16px;line-height:1.7;color:var(--ink);transition:border-color .15s}
+.memo textarea::placeholder{color:var(--muted);font-size:14px}
+.memo textarea:focus{border-color:var(--red);outline:3px solid var(--soft)}
+.examMemo summary{cursor:pointer;display:list-item}
+.examMemo .memo{margin-top:15px;border:0;padding:0}
+.memoPreview{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:5px;font-weight:400}
+@media(min-width:781px) and (max-width:1110px){nav{gap:15px;margin-right:0}nav button{gap:4px;font-size:14px}.brand{font-size:19px}}
+@media(max-width:780px){.memo,.examMemo{margin-top:10px}.memo strong{flex:none}.memo textarea{padding:10px 12px}.answering .controls{z-index:1}.questionRow{gap:9px}.section .primary{padding:0 12px}}
+
 </style>
 </head>
 <body>
@@ -2750,7 +2765,7 @@ const src=(id,s)=>practice[id].s.some(([a])=>a===s);
 const single=ids.filter(id=>type(id)==='单选'),multi=ids.filter(id=>type(id)==='多选');
 const sources=['全部题库','2026 春','学习通套卷','章节题库',...new Set(ids.flatMap(id=>practice[id].s.map(a=>a[0])).filter(s=>!s.startsWith('学习通')&&s!=='2026 春'))];
 const matches=(id,s)=>s==='全部题库'||src(id,s)||practice[id].s.some(([v])=>s==='学习通套卷'?v.startsWith('学习通'):s==='章节题库'&&/章|导论/.test(v));
-const pages={home:['House','首页'],papers:['Files','套卷练习'],wrong:['NotebookPen','错题本'],stars:['Star','我的收藏']};
+const pages={home:['House','首页'],papers:['Files','套卷练习'],wrong:['NotebookPen','错题本'],stars:['Star','我的收藏'],notes:['BookOpen','我的笔记']};
 const storage='xigai.study.v1';
 let state={runs:{},seen:{},stars:[],days:{},records:[],dark:false},route='home',run=null,config=null,toastTimer;
 try{Object.assign(state,JSON.parse(localStorage.getItem(storage)||'{}'))}catch{}
@@ -2787,6 +2802,82 @@ function reconcileProgress(){
  if(changed)save();
 }
 reconcileProgress();
+// Store notes separately so a progress save from another tab cannot roll them back.
+const notePrefix='xigai.notes.v1.',notes=new Map(),unsaved=new Set();
+let notesAvailable=true;
+function loadNotes(){
+ try{
+  const saved=new Map();
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key?.startsWith(notePrefix))continue;
+   const id=key.slice(notePrefix.length);
+   if(!Object.hasOwn(practice,id))continue;
+   try{
+    const item=JSON.parse(localStorage.getItem(key));
+    if(typeof item?.text==='string'&&item.text.trim())saved.set(id,item);
+   }catch{}
+  }
+  for(const id of notes.keys())if(!unsaved.has(id))notes.delete(id);
+  for(const [id,item] of saved)if(!unsaved.has(id))notes.set(id,item);
+  notesAvailable=true;
+ }catch{notesAvailable=false}
+}
+loadNotes();
+const noteText=id=>notes.get(canonical(id))?.text||'';
+const noted=()=>[...notes.keys()].sort((a,b)=>notes.get(b).time-notes.get(a).time);
+function writeNote(id,text){
+ id=canonical(id);
+ const item={text,time:Date.now()};
+ if(text.trim())notes.set(id,item);else notes.delete(id);
+ try{
+  if(text.trim())localStorage.setItem(notePrefix+id,JSON.stringify(item));
+  else localStorage.removeItem(notePrefix+id);
+  unsaved.delete(id);notesAvailable=true;
+ }catch{unsaved.add(id)}
+}
+function noteEditor(id,fold=false){
+ const key=canonical(id);
+ const body=`<div class="memo" data-note="${key}">
+ <div class="row"><strong>${icon('NotebookPen',17)}我的备注</strong><small role="status"></small></div>
+ <textarea rows="3" aria-label="本题备注" placeholder="记下易错点、口诀或自己的理解…" spellcheck="false"></textarea></div>`;
+ return fold?`<details class="examMemo"><summary>${noteText(id)?'查看或编辑本题备注':'写本题备注'}</summary>${body}</details>`:body;
+}
+function noteStatus(box,edited=false){
+ const id=box.dataset.note,bad=unsaved.has(id)||!notesAvailable;
+ const label=box.querySelector('small');
+ label.classList.toggle('warn',bad);
+ label.textContent=bad?'无法保存，请复制备份':notes.has(id)?'已保存到本机':edited?'已清空':'自动保存到本机';
+}
+function mountNote(root){
+ const box=root.querySelector('.memo');
+ if(!box)return;
+ const field=box.querySelector('textarea'),id=box.dataset.note;
+ field.value=noteText(id);
+ noteStatus(box);
+ field.oninput=()=>{
+  writeNote(id,field.value);
+  noteStatus(box,true);
+  if(route==='notes')library();
+  const other=(root===main?modal:main).querySelector('.memo');
+  if(other&&other.dataset.note===id){
+   other.querySelector('textarea').value=field.value;
+   noteStatus(other,true);
+  }
+ };
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&!e.key.startsWith(notePrefix))return;
+ loadNotes();
+ for(const root of [main,modal]){
+  const box=root.querySelector('.memo');
+  if(box&&(!e.key||e.key===notePrefix+box.dataset.note)){
+   const field=box.querySelector('textarea');
+   if(field.value!==noteText(box.dataset.note))mountNote(root);
+  }
+ }
+ if(route==='notes')library();
+});
 function theme(){
  document.documentElement.classList.toggle('dark',state.dark);
  $('[data-act="theme"]').innerHTML=icon(state.dark?'Sun':'Moon',21);
@@ -2833,14 +2924,20 @@ function listHTML(a,filter=''){
  return a.length?a.map((id,j)=>`<button data-act="look" data-v="${id}" class="questionRow"><span class="tag">${type(id)}</span><span>${DB[id].q}</span>${icon('ChevronRight',16)}</button>`).join(''):`<div class="empty">${icon('BookOpen',38)}<p>${filter||'没有匹配的题目'}</p></div>`
 }
 let subset='全部';
-const collection=()=> (route==='wrong'?wrong():state.stars).filter(i=>subset==='全部'||type(i)===subset);
+const collection=()=> (route==='wrong'?wrong():route==='notes'?noted():state.stars).filter(i=>subset==='全部'||type(i)===subset);
 function library(){
  const a=collection(),w=route==='wrong';
- main.innerHTML=`<div class="section row"><h2>${pages[route][1]} · ${a.length}</h2>${a.length?btn('redo',icon('RotateCcw',16)+'开始复习','primary'):''}</div><div class="flex filters">${['全部','单选','多选'].map(s=>btn('filter',s,s===subset?'selected':'',s)).join('')}</div><div class="panel list">${listHTML(a,w?'暂无错题，答错的题目会自动收录在这里。':'点击题目旁的星标，即可加入收藏。')}</div>`;
+ const empty=route==='notes'?'在题目下方写下备注，就能在这里找到它。':w?'暂无错题，答错的题目会自动收录在这里。':'点击题目旁的星标，即可加入收藏。';
+ main.innerHTML=`<div class="section row"><h2>${pages[route][1]} · ${a.length}</h2>${a.length?btn('redo',icon('RotateCcw',16)+'开始复习','primary'):''}</div><div class="flex filters">${['全部','单选','多选'].map(s=>btn('filter',s,s===subset?'selected':'',s)).join('')}</div><div class="panel list">${listHTML(a,empty)}</div>`;
+ if(route==='notes')main.querySelectorAll('.questionRow').forEach(b=>{
+  const preview=document.createElement('small');
+  preview.className='memoPreview';preview.textContent=noteText(b.dataset.v);
+  b.children[1].append(preview);
+ });
 }
 function search(){
- popup('搜索题目',`<input id="query" type="search" placeholder="输入题干或选项关键词" aria-label="搜索题库"><div id="results"></div>`);
- const update=()=>{let q=$('#query').value.trim(),a=q?ids.filter(id=>[DB[id].q,...DB[id].o].some(s=>s.includes(q))):[];
+ popup('搜索题目',`<input id="query" type="search" placeholder="输入题干、选项或备注关键词" aria-label="搜索题库"><div id="results"></div>`);
+ const update=()=>{let q=$('#query').value.trim(),a=q?ids.filter(id=>[DB[id].q,...DB[id].o,noteText(id)].some(s=>s.includes(q))):[];
  $('#results').innerHTML=q?`<p class="muted">共 ${a.length} 道题</p>`+listHTML(a):`<p class="muted">在 ${ids.length} 道题中查找</p>`};
  $('#query').oninput=update;update();$('#query').focus();
 }
@@ -2912,7 +3009,8 @@ function options(q,pick,locked){
 }
 function look(id){
  const q=practice[id]||DB[id];
- popup('题目详情',`<div class="row"><span class="tag">${type(id)}题</span>${starBtn(id)}</div><h3>${q.q}</h3>${options(q,'',true)}<b>正确答案　${q.a}</b>${origin(q)}`)
+ popup('题目详情',`<div class="row"><span class="tag">${type(id)}题</span>${starBtn(id)}</div><h3>${q.q}</h3>${options(q,'',true)}<b>正确答案　${q.a}</b>${origin(q)}${noteEditor(id)}`);
+ mountNote(modal);
 }
 
 function sheet(){
@@ -2930,8 +3028,10 @@ function quiz(){
  ${locked?solution(q,v):''}
  <div class="row controls">${btn('prev',icon('ChevronLeft',17)+'上一题','outline','',j===0?'disabled':'')}
  ${!r.exam&&!locked?btn('submit','提交答案','primary','',v?'':'disabled'):end?btn(r.done?'result':'finish',r.done?'返回成绩':r.exam?'交卷':'查看成绩','primary'):btn('next','下一题'+icon('ChevronRight',17),'primary')}</div>
+ ${noteEditor(id,r.exam&&!r.done)}
  </article><aside class="panel">${sheet()}${r.done?btn('result','返回成绩','outline wide'):btn('finish',r.exam?'交卷':'结束练习','outline wide')}</aside></div>
  <p class="muted hotkeys">A – F 选择　 /　← → 切题　 /　回车确认</p>`;
+ mountNote(main);
  const grid=$('.grid'),el=$('.here');grid.scrollTop=top;
  if(el.offsetTop<grid.scrollTop||el.offsetTop+el.offsetHeight>grid.scrollTop+grid.clientHeight)grid.scrollTop=el.offsetTop-45;
 }
@@ -2987,7 +3087,7 @@ function go(name,push=true){
  if(!pages[route]&&!run)route='home';
  if(push&&location.hash!=='#'+route)history.pushState(null,'','#'+route);
  $('#nav').innerHTML=Object.entries(pages).map(([k,[i,s]])=>btn(k,icon(i,18)+s,route===k?'active':'')).join('');
- ({home,papers,wrong:library,stars:library,quiz,result})[route]();
+ ({home,papers,wrong:library,stars:library,notes:library,quiz,result})[route]();
  window.scrollTo(0,0);
 }
 function dispatch(action,v){
@@ -2996,7 +3096,7 @@ function dispatch(action,v){
  theme(){state.dark=!state.dark;theme();save()},search,close(){modal.close()},daily,records,
  single:()=>setup('single'),multi:()=>setup('multi'),custom:()=>setup('custom'),paper:()=>go('papers'),start,
  paperGo(){if(state.runs['p'+v])resume('p'+v);else begin('p'+v,'学习通 · 模拟套卷 0'+(+v+1),SETS[v].map(a=>a[0]),true,+v)},
- info(){popup('题库说明',`<div class="detail"><p>共 ${ids.length} 道去重选择题，含 ${single.length} 道单选、${multi.length} 道多选。每日一练优先抽取 2026 春季题库中的未做题。</p><h3>题目来源</h3><p>2026 春原有 540 题，单选第 10、61 题合并后可练 539 题。其他来源包括学习通、章节练习、习概论习题集和两份综合题库。</p><p>专项练习、每日一练和随机组卷合并了 40 对题干及答案内容相同的题和 16 对近似题。不同来源共用进度，题目下方列出相关来源。6 套学习通原卷保留题序和选项顺序，跨卷可能遇到相同题目。已核对并修正 7 组题目。第六套第 38 题按勘误后的答案判分，交卷后可查看依据。</p><p>原资料中第四章与第六章重复，按第六章收录。未核实答案和纯截图题未纳入，答案冲突优先采用 2026 春季版。</p><h3>练习规则</h3><p>多选需全部选对。套卷统一交卷，每题等分。答错会进入错题本，再次答对自动移出。记录保存在当前浏览器，最多保留最近 100 次完整答卷。</p></div>`)},
+ info(){popup('题库说明',`<div class="detail"><p>共 ${ids.length} 道去重选择题，含 ${single.length} 道单选、${multi.length} 道多选。每日一练优先抽取 2026 春季题库中的未做题。</p><h3>题目来源</h3><p>2026 春原有 540 题，单选第 10、61 题合并后可练 539 题。其他来源包括学习通、章节练习、习概论习题集和两份综合题库。</p><p>专项练习、每日一练和随机组卷合并了 40 对题干及答案内容相同的题和 16 对近似题。不同来源共用进度，题目下方列出相关来源。6 套学习通原卷保留题序和选项顺序，跨卷可能遇到相同题目。已核对并修正 7 组题目。第六套第 38 题按勘误后的答案判分，交卷后可查看依据。</p><p>原资料中第四章与第六章重复，按第六章收录。未核实答案和纯截图题未纳入，答案冲突优先采用 2026 春季版。</p><h3>我的笔记</h3><p>每题下方都能写备注，清空文字即可删除。同一道题在各处共用一份笔记，原卷选项顺序可能不同，建议记录选项内容。套卷交卷前可以展开备注。笔记仅保存在当前浏览器，清除网站数据后会丢失。</p><h3>练习规则</h3><p>多选需全部选对。套卷统一交卷，每题等分。答错会进入错题本，再次答对自动移出。记录保存在当前浏览器，最多保留最近 100 次完整答卷。</p></div>`)},
  resume:()=>resume(v),look:()=>look(v),filter(){subset=v;library()},
  star(){
  const on=state.stars.includes(v);state.stars=on?state.stars.filter(id=>id!==v):[v,...state.stars];save();
@@ -3014,7 +3114,7 @@ function dispatch(action,v){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)dispatch(b.dataset.act,b.dataset.v)});
 window.addEventListener('popstate',()=>{const page=location.hash.slice(1);go(pages[page]||page==='quiz'&&run||page==='result'&&run?.done?page:'home',false)});
 document.addEventListener('keydown',e=>{
- if(modal.open||route!=='quiz'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(modal.open||route!=='quiz'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing||e.target.matches('textarea,input,select,[contenteditable]'))return;
  if(/^[a-f]$/i.test(e.key))pick(e.key.toUpperCase());
  if(e.key==='ArrowLeft')jump(run.at-1);
  if(e.key==='ArrowRight'&&(run.exam||run.mark[run.at]))jump(run.at+1);
