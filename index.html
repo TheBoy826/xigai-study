@@ -157,13 +157,75 @@ dialog{color:var(--ink);width:min(520px,94%);max-height:85dvh;padding:25px 28px 
  .withShuffle>.flex{gap:8px;justify-content:space-between;flex-grow:1}
  .withShuffle .quiet svg,.withShuffle .outline svg,.questionMeta small svg{display:none}
 }
+.searchHead{margin-bottom:18px}
+.searchField{
+ display:flex;align-items:center;gap:10px;min-width:0;padding:5px 5px 5px 14px;
+ border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--muted)
+}
+.searchHead .searchField{background:var(--card)}
+.searchField:focus-within{border-color:var(--red);box-shadow:0 0 0 3px var(--soft)}
+.searchField input{min-width:0;flex:1;padding:6px 0;border:0;margin:0;background:none;outline:none;line-height:1.5;color:var(--ink)}
+.searchField input::-webkit-search-cancel-button{display:none}
+.searchField input:placeholder-shown+.clearQuery{display:none}
+.clearQuery{width:32px;height:34px;border-radius:10px}
+.clearQuery:hover{background:var(--soft);color:var(--red)}
+.findButton{background:var(--red);color:var(--card);font-weight:600;border-radius:10px;min-height:36px;padding:0 20px;flex:none}
+.findButton:hover{filter:brightness(1.08)}
+.homeResults:not([hidden])~*{display:none}
+.homeResults.panel{padding:8px 24px 20px}
+.searchSummary{padding:10px 0 15px;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.searchKinds{display:flex;gap:3px;background:var(--bg);border:1px solid var(--line);padding:3px;border-radius:12px}
+.searchKinds button{font-size:14px;color:var(--muted);padding:5px 14px;border-radius:9px}
+.searchKinds button[aria-pressed=true]{background:var(--card);color:var(--red);font-weight:600;box-shadow:0 1px 5px #40231117}
+.searchHit{display:flex;align-items:baseline;text-align:left;width:100%;gap:14px;padding:16px 0;line-height:1.8}
+.searchHit+.searchHit{border-top:1px solid var(--line)}
+.searchHit>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.searchHit>svg{align-self:center;color:var(--muted)}
+.searchHit:hover,.searchHit:hover>svg{color:var(--red)}
+.searchHit small{display:block;margin-top:4px}
+.searchHit mark{color:var(--red);background:var(--soft);border-radius:3px;font-weight:650}
+.searchHint{font-size:13px}
+.noMatches{text-align:center;padding:36px 8px}
+.backToMatches{margin-bottom:10px;min-height:34px}
+@media(max-width:600px){
+ .searchField{gap:6px;padding-left:10px}
+ .searchField>svg{width:17px}
+ .searchField input{font-size:16px}
+ .searchField input::placeholder{font-size:13px}
+ .findButton{padding:0 13px;font-size:14px}
+ .homeResults.panel{padding:6px 14px 14px}
+ .searchKinds button{font-size:13px;padding:5px 10px}
+ .searchSummary{font-size:14px;padding-bottom:11px}
+ .searchHit{gap:8px;font-size:15px;padding:13px 0}
+ .searchHit .tag{font-size:12px;padding:3px 7px}
+ .searchHit>svg{display:none}
+}
 
 
-    .bankSwitch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
-    background:var(--card);border:1px solid var(--line);border-radius:16px;margin:18px 0;padding:14px 18px}
+    .bankSwitch{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 18px;padding:14px 18px}
+    .bankSwitch .searchField{flex:1;max-width:530px;margin:0 0 0 auto}
     .bankSwitch a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;
     border-radius:12px;background:var(--soft);color:var(--red);padding:9px 14px}
     .bankSwitch small{display:block;margin-top:2px}
+    @media(max-width:850px){
+     .bankSwitch{gap:12px 6px;padding:14px;margin-bottom:14px}
+     .bankSwitch .searchField{order:1;flex-basis:100%;max-width:none}
+     .bankSwitch a{font-size:13px;padding:8px 10px}
+     .bankSwitch small{font-size:12px}
+    }
+    @media(max-width:600px){
+     .bankSwitch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+     .bankSwitch>div:first-child{display:contents}
+     .bankSwitch a{grid-column:2;grid-row:1;padding:6px 8px}
+     .bankSwitch small,.bankSwitch .searchField{grid-column:1/-1;width:100%}
+     .bankSwitch .searchField{margin-top:9px}
+    }
+    @media(max-width:359px){
+     .bankSwitch{font-size:13px;padding:11px}
+     .bankSwitch a{font-size:12px}
+     .bankSwitch a svg{display:none}
+    }
     </style>
 </head>
 <body>
@@ -3091,7 +3153,9 @@ function home(){
  main.innerHTML=`<section class="bankSwitch">
  <div><b>${isCX?'学习通客观题':'综合题库'} · ${ids.length} 题</b>
  <small>单选 ${single.length} 题 · 多选 ${multi.length} 题 · ${SETS.length} 套原卷</small></div>
+ ${searchField()}
  <a href="${isCX?'?#home':'?bank=cx#home'}">${isCX?'返回综合题库':'学习通客观题'}${icon('ArrowRight',17)}</a></section>
+ <section id="results" class="homeResults panel" hidden></section>
  <section class="hero">
  <div class="date">${icon('CalendarDays',17)} ${d.getMonth()+1} 月 ${d.getDate()} 日 <span>·</span> 星期${'日一二三四五六'[d.getDay()]}</div>
  <h1>每日一练<span class="seal">习概</span></h1>
@@ -3107,6 +3171,7 @@ function home(){
  <div class="section row"><h2>学习概览</h2>${btn('records',icon('History',16)+'练习记录','quiet')}</div>
  <section class="panel stats">${[['BookOpen','今日答题',state.days[today]||0,'题'],['Target','累计正确率',pct(hits,attempts),''],['NotebookPen','待复习错题',wrong().length,'题'],['Flame','累计学习',Object.keys(state.days).length,'天']].map(([i,s,n,u])=>`<div><span>${icon(i,17)}${s}</span><strong>${n}</strong> ${u}</div>`).join('')}
  <div class="week"><span>近 7 天练习</span><div class="row">${dates.map(([day,v])=>`<i class="${v?'filled':timeKey(day)===today?'today':''}" title="${timeKey(day)} · ${v} 题">${v?icon('Check',16):'日一二三四五六'[day.getDay()]}</i>`).join('')}</div></div></section>`;
+ mountSearch();
 }
 function papers(){
  main.innerHTML=`<div class="section row withShuffle"><h2>套卷练习</h2><div class="flex">${shuffleSwitch()}${btn('custom',icon('Shuffle',17)+'自定义组卷','outline')}</div></div>
@@ -3137,11 +3202,105 @@ function library(){
   b.children[1].append(preview);
  });
 }
-function search(){
- popup('搜索题目',`<input id="query" type="search" placeholder="输入题干、选项或备注关键词" aria-label="搜索题库"><div id="results"></div>`);
- const update=()=>{let q=$('#query').value.trim(),a=q?ids.filter(id=>[DB[id].q,...DB[id].o,noteText(id)].some(s=>s.includes(q))):[];
- $('#results').innerHTML=q?`<p class="muted">共 ${a.length} 道题</p>`+listHTML(a):`<p class="muted">在 ${ids.length} 道题中查找</p>`};
- $('#query').oninput=update;update();$('#query').focus();
+// Search stays on this device. Never put keywords or note excerpts in browser history.
+const searchPageSize=20;
+const freshSearch=()=>({text:'',kind:'全部',limit:searchPageSize,scroll:0});
+let finder=freshSearch(),searchIndex;
+const compact=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const keywords=s=>[...new Set(s.trim().split(/\s+/).map(compact).filter(Boolean))];
+function findQuestions(words){
+ if(!words.length)return [];
+ // Match alternate wordings, returning a single result per merged question.
+ searchIndex??=ids.map(id=>[id,[id,...versions[id].filter(k=>k!==id)].map(k=>({
+  id:k,stem:compact(DB[k].q),opts:DB[k].o.map(compact)
+ }))]);
+ const matches=text=>words.every(w=>text.includes(w));
+ const stems=[],choices=[],memos=[];
+ for(const [id,rows] of searchIndex){
+  const row=rows.find(r=>matches(r.stem));
+  if(row){stems.push({id:row.id});continue}
+  const choice=rows.find(r=>r.opts.some(matches));
+  if(choice){
+   choices.push({id:choice.id,label:'选项',text:DB[choice.id].o[choice.opts.findIndex(matches)]});
+   continue;
+  }
+  const note=noteText(id);
+  if(note&&matches(compact(note)))memos.push({id,label:'备注',text:note});
+ }
+ return [...stems,...choices,...memos];
+}
+function highlighted(text,words){
+ // Map a match across blanks, punctuation and full-width text back to the original.
+ const chars=[...text],at=[],hits=new Set();
+ let normalized='';
+ chars.forEach((ch,i)=>{
+  const part=compact(ch);
+  normalized+=part;
+  for(let j=0;j<part.length;j++)at.push(i);
+ });
+ for(const word of words){
+  let p=normalized.indexOf(word);
+  while(p!==-1){
+   for(let j=p;j<p+word.length;j++)hits.add(at[j]);
+   p=normalized.indexOf(word,p+word.length);
+  }
+ }
+ const escape={'&':'&amp;','<':'&lt;','>':'&gt;'};
+ return chars.map((c,i)=>(hits.has(i)&&!hits.has(i-1)?'<mark>':'')+(escape[c]||c)+
+  (hits.has(i)&&!hits.has(i+1)?'</mark>':'')).join('');
+}
+function searchField(){
+ return `<div role="search" class="searchField">${icon('Search',20)}
+ <input type="search" id="query" placeholder="输入关键词，空格分隔" aria-label="搜索题目" aria-controls="results" autocomplete="off" enterkeyhint="search">
+ ${btn('clearQuery',icon('X',17),'clearQuery','','aria-label="清空搜索"')}
+ ${btn('find','搜题','findButton')}</div>`;
+}
+function showMatches(){
+ const out=$('#results'),words=keywords(finder.text);
+ out.hidden=!finder.text.trim();
+ if(out.hidden){out.innerHTML='';return}
+ const all=findQuestions(words);
+ const visible=all.filter(r=>finder.kind==='全部'||type(r.id)===finder.kind);
+ const filters=['全部','单选','多选'].map(k=>btn('searchKind',k,'',k,'aria-pressed="'+(k===finder.kind)+'"')).join('');
+ const rows=visible.slice(0,finder.limit).map(({id,label,text})=>btn('match',
+  `<span class="tag">${type(id)}</span><span>${highlighted(DB[id].q,words)}
+  ${label?`<small>${label} · ${highlighted(text,words)}</small>`:''}</span>${icon('ChevronRight',17)}`,'searchHit',id)).join('');
+ const hint=all.length?'当前题型没有匹配的题目，试试“全部”。':'没有匹配的题目，试试更短的关键词或切换题库。';
+ out.innerHTML=`<div class="searchSummary row"><strong role="status">找到 ${visible.length} 道题</strong>
+ <div class="searchKinds" role="group" aria-label="搜索题型">${filters}</div></div>
+ ${rows||`<p class="muted noMatches">${hint}</p>`}
+ ${visible.length>finder.limit?btn('moreMatches','查看更多（还剩 '+(visible.length-finder.limit)+' 道）','link wide'):''}`;
+}
+function mountSearch(){
+ const input=$('#query');
+ input.value=finder.text;
+ input.oninput=()=>{
+  finder.text=input.value;finder.limit=searchPageSize;
+  if(!finder.text.trim())finder.kind='全部';
+  showMatches();
+ };
+ input.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'&&input.value){e.preventDefault();clearQuery()}
+  if(e.key==='Enter'){e.preventDefault();find()}
+ };
+ if(finder.text)showMatches();
+}
+function find(){
+ const input=$('#query');
+ if(!input.value.trim())return input.focus();
+ input.oninput();input.blur();
+}
+function clearQuery(){
+ finder=freshSearch();mountSearch();showMatches();$('#query').focus();
+}
+function search(back=false){
+ if(route==='home')return $('#query').focus();
+ if(!back)finder=freshSearch();
+ popup('搜索题目',searchField()+`<p class="searchHint">在本题库的 ${ids.length} 道题中搜索题干、选项和备注</p><div id="results" hidden></div>`);
+ mountSearch();
+ if(back)modal.scrollTop=finder.scroll;
+ else $('#query').focus();
 }
 function opts(a){return a.map(s=>`<option>${s}</option>`).join('')}
 const newBatches=isCX?Array.from({length:Math.max(0,Math.ceil(SETS.length/10)-1)},(_,i)=>
@@ -3267,9 +3426,10 @@ function options(q,pick,locked){
  return btn('pick',`<span>${l}</span><div>${o}</div>${locked&&ok?icon('Check'):locked&&sel?icon('X'):''}`,locked?(ok?'good':sel?'bad':''):sel?'chosen':'',l,`aria-pressed="${sel}" ${locked?'disabled':''}`)
  }).join('')}</div>`
 }
-function look(id){
+function look(id,fromSearch=false){
  const q=practice[id]||DB[id];
- popup('题目详情',`<div class="row"><span class="tag">${type(id)}题</span>${starBtn(id)}</div><h3>${q.q}</h3>${options(q,'',true)}<b>正确答案　${q.a}</b>${origin(q)}${noteEditor(id)}`);
+ const back=fromSearch?btn('backToMatches',icon('ArrowLeft',16)+'返回搜索结果','link backToMatches'):'';
+ popup('题目详情',`${back}<div class="row"><span class="tag">${type(id)}题</span>${starBtn(id)}</div><h3>${q.q}</h3>${options(q,'',true)}<b>正确答案　${q.a}</b>${origin(q)}${noteEditor(id)}`);
  mountNote(modal);
 }
 
@@ -3385,6 +3545,7 @@ function records(){
  popup('练习记录',(enoughTimed?btn('scores',icon('ChartNoAxesCombined',16)+'限时套卷成绩记录','link'):'')+(open+history||'<p class="empty">暂无练习记录</p>'))
 }
 function go(name,push=true){
+ if(name!==route||name==='home')finder=freshSearch();
  modal.close();route=name;document.body.classList.toggle('answering',name==='quiz'&&!!run);subset='全部';pendingOnly=false;
  if(!pages[route]&&route!=='scores'&&!run)route='home';
  if(push&&location.hash!=='#'+route)history.pushState(null,'','#'+route);
@@ -3400,6 +3561,11 @@ function dispatch(action,v){
  replaceTimed(){if(settle(state.runs.timed))startTimed()},
  wrongTab(){pendingOnly=v==='pending';library()},
  theme(){state.dark=!state.dark;theme();save()},search,close(){modal.close()},daily,records,
+ find,clearQuery,
+ searchKind(){finder.kind=v;finder.limit=searchPageSize;showMatches()},
+ moreMatches(){finder.limit+=searchPageSize;showMatches()},
+ match(){finder.scroll=modal.scrollTop;look(v,true)},
+ backToMatches(){if(route==='home')modal.close();else search(true)},
  single:()=>setup('single'),multi:()=>setup('multi'),custom:()=>setup('custom'),paper:()=>go('papers'),start,
  paperGo(){if(state.runs['p'+v])resume('p'+v);else begin('p'+v,'学习通 · 模拟套卷 '+String(+v+1).padStart(2,'0'),SETS[v].map(a=>a[0]),true,+v)},
  info(){if(isCX)return popup('学习通客观题',`<div class="detail">
